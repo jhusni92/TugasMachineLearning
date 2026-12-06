@@ -3,6 +3,9 @@ import streamlit as st
 import pandas as pd
 import pickle
 import json
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 st.set_page_config(
     page_title="Prediksi Diabetes",
@@ -10,24 +13,22 @@ st.set_page_config(
     layout="centered"
 )
 
-import os
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
-# Memuat model
+# Memuat kedua model
 with open(os.path.join(BASE_DIR, "model_terbaik.pkl"), "rb") as file:
-    model = pickle.load(file)
+    model_rf = pickle.load(file)
+
+with open(os.path.join(BASE_DIR, "model_logistic_regression.pkl"), "rb") as file:
+    model_lr = pickle.load(file)
 
 # Memuat informasi model
 with open(os.path.join(BASE_DIR, "model_meta.json"), "r") as file:
     metadata = json.load(file)
 
 st.title("Aplikasi Prediksi Diabetes")
-st.write("Aplikasi prediksi diabetes menggunakan algoritma Random Forest.")
+st.write("Aplikasi prediksi diabetes menggunakan algoritma Logistic Regression dan Random Forest.")
 
 st.info("Silakan masukkan data pasien pada formulir berikut.")
 
-# Input data
 pregnancies = st.number_input("Jumlah Kehamilan", min_value=0, max_value=20, value=1)
 glucose = st.number_input("Kadar Glukosa", min_value=0, max_value=300, value=120)
 blood_pressure = st.number_input("Tekanan Darah", min_value=0, max_value=200, value=70)
@@ -47,14 +48,32 @@ if st.button("Prediksi Diabetes"):
         "DiabetesPedigreeFunction", "Age"
     ])
 
-    hasil = model.predict(data)[0]
-    probabilitas = model.predict_proba(data)[0][1] * 100
+    # Prediksi Logistic Regression
+    hasil_lr = model_lr.predict(data)[0]
+    prob_lr = model_lr.predict_proba(data)[0][1] * 100
 
-    if hasil == 1:
-        st.error("Hasil: Terindikasi Diabetes")
-    else:
-        st.success("Hasil: Tidak Terindikasi Diabetes")
+    # Prediksi Random Forest
+    hasil_rf = model_rf.predict(data)[0]
+    prob_rf = model_rf.predict_proba(data)[0][1] * 100
 
-    st.write(f"Probabilitas diabetes: **{probabilitas:.2f}%**")
+    st.subheader("Hasil Prediksi")
 
-st.caption("Model terbaik: " + metadata["model_terbaik"])
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.write("**Logistic Regression**")
+        if hasil_lr == 1:
+            st.error("Terindikasi Diabetes")
+        else:
+            st.success("Tidak Terindikasi Diabetes")
+        st.write(f"Probabilitas: {prob_lr:.2f}%")
+
+    with col2:
+        st.write("**Random Forest**")
+        if hasil_rf == 1:
+            st.error("Terindikasi Diabetes")
+        else:
+            st.success("Tidak Terindikasi Diabetes")
+        st.write(f"Probabilitas: {prob_rf:.2f}%")
+
+st.caption("Model terbaik: Random Forest")
