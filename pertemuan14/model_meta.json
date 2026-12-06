@@ -1,0 +1,9 @@
+{
+    "model_terbaik": "Random Forest",
+    "jumlah_data": 768,
+    "jumlah_fitur": 8,
+    "test_size": 0.2,
+    "cross_validation": "Stratified 5-Fold",
+    "metode_tuning": "GridSearchCV",
+    "scoring": "F1-Score"
+}
