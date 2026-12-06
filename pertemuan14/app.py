@@ -10,12 +10,16 @@ st.set_page_config(
     layout="centered"
 )
 
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 # Memuat model
-with open("model_terbaik.pkl", "rb") as file:
+with open(os.path.join(BASE_DIR, "model_terbaik.pkl"), "rb") as file:
     model = pickle.load(file)
 
 # Memuat informasi model
-with open("model_meta.json", "r") as file:
+with open(os.path.join(BASE_DIR, "model_meta.json"), "r") as file:
     metadata = json.load(file)
 
 st.title("Aplikasi Prediksi Diabetes")
